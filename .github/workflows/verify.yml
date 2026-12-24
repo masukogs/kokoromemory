@@ -26,7 +26,7 @@ jobs:
       - run: docker build -t kokoromemory:ci .
       - run: |
           docker run -d --name kokoro -p 127.0.0.1:8080:8080 -v kokoro-ci:/data kokoromemory:ci
-          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/health
+          curl --retry 30 --retry-all-errors --retry-delay 2 --connect-timeout 2 --max-time 5 -fsS http://127.0.0.1:8080/health
           curl -fsS http://127.0.0.1:8080/game.js >/dev/null
           curl -fsS http://127.0.0.1:8080/style.css >/dev/null
           python3 deployment_check.py prepare --snapshot /tmp/kokoro-ci-state.json
