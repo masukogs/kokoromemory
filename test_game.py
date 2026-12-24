@@ -138,4 +138,19 @@ class Game(AioHTTPTestCase):
   await self.call('reveal',h,version=2)
   await self.call('start',h,mode='coop',category='全部')
   self.assertEqual((await self.call('state',g))['state']['locked_players'],[])
+
+ async def test_custom_topics(self):
+  for enabled in (False,True):
+   x=await self.call('create',name='host',custom_topics=enabled);h=dict(code=x['state']['code'],token=x['token'])
+   x=await self.call('join',code=h['code'],name='guest');g=dict(code=h['code'],token=x['token']);self.assertEqual(x['state']['custom_topics'],enabled)
+   args=dict(mode='coop',category='全部',topic_source='manual',custom_topic='動物の強さ',topic_low='弱い',topic_high='強い')
+   await self.call('start',g,status=400,**args)
+   await self.call('start',h,status=400,**dict(args,topic_low=''))
+   if enabled:
+    x=await self.call('start',h,**args);self.assertEqual(x['state']['topic'],'動物の強さ');self.assertEqual((x['state']['topic_low'],x['state']['topic_high']),('弱い','強い'))
+    self.assertEqual((await self.call('state',g))['state']['topic'],'動物の強さ')
+    rooms[h['code']]['phase']='result'
+   else:await self.call('start',h,status=400,**args)
+   x=await self.call('start',h,mode='coop',category='全部');self.assertIn(x['state']['topic'],sum(TOPICS.values(),[]));self.assertIsNone(x['state']['topic_low']);self.assertIsNone(x['state']['topic_high'])
+  await self.call('create',name='host',custom_topics='true',status=400)
 if __name__=='__main__':unittest.main()

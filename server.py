@@ -33,7 +33,7 @@ def transfer(r):
   active=[k for k in r['players'] if k not in offline(r)]
   if active:r['host']=active[0]
 def reset(r):
- r.update(phase='lobby',order=[],traitor=None,traitors=[],topic=None,success=None,locked=False,locked_players=[],votes={},identified=False,order_success=None)
+ r.update(phase='lobby',order=[],traitor=None,traitors=[],topic=None,topic_low=None,topic_high=None,success=None,locked=False,locked_players=[],votes={},identified=False,order_success=None)
  for v in r['players'].values():v.pop('number',None);v.pop('clue',None)
 def finish(r):
  nums=[r['players'][k]['number'] for k in r['order']]
@@ -44,7 +44,7 @@ def finish(r):
  identified=bool(ts) and min(counts[k] for k in ts)>max(counts[k] for k in others)
  r.update(phase='result',order_success=nums==sorted(nums,reverse=True),identified=identified,success=nums==sorted(nums,reverse=True) or identified)
 def view(r,t):
- p=r['players'][t]; counts={v['id']:sum(k in vs for vs in r.get('votes',{}).values()) for k,v in r['players'].items()}; end=r['phase']=='result'; return dict(order_version=r.get('order_version',0),order_success=r.get('order_success') if end else None,identified=r.get('identified') if end else None,vote_visibility=r.get('vote_visibility','full'),tallies=counts if end else {},allies=[r['players'][k]['id'] for k in traitors(r) if k!=t] if t in traitors(r) else [],code=r['code'],host=r['host']==t,me=p['id'],phase=r['phase'],mode=r['mode'],category=r['category'],topic=r.get('topic'),number=p.get('number'),traitor=t in traitors(r),players=[dict(id=v['id'],name=v['name'],clue=v.get('clue',''),number=v.get('number') if end else None,traitor=end and k in traitors(r)) for k,v in r['players'].items()],order=[r['players'][k]['id'] for k in r.get('order',[])],chat=r['chat'][-100:],success=r.get('success'),round=r['round'],locked=r.get('locked',False),locked_players=[v['id'] for k,v in r['players'].items() if r.get('locked') or k in r.get('locked_players',[])],can_reorder=r['phase']=='order' and not r.get('locked') and t not in r.get('locked_players',[]),traitor_count=len(traitors(r)),offline=[r['players'][k]['id'] for k in offline(r)],voted=t in r.get('votes',{}),vote_count=len(r.get('votes',{})),votes={r['players'][k]['id']:[r['players'][x]['id'] for x in vs] for k,vs in r.get('votes',{}).items()} if end and r.get('vote_visibility','full')=='full' else {})
+ p=r['players'][t]; counts={v['id']:sum(k in vs for vs in r.get('votes',{}).values()) for k,v in r['players'].items()}; end=r['phase']=='result'; return dict(order_version=r.get('order_version',0),order_success=r.get('order_success') if end else None,identified=r.get('identified') if end else None,vote_visibility=r.get('vote_visibility','full'),tallies=counts if end else {},allies=[r['players'][k]['id'] for k in traitors(r) if k!=t] if t in traitors(r) else [],code=r['code'],host=r['host']==t,me=p['id'],phase=r['phase'],mode=r['mode'],category=r['category'],topic=r.get('topic'),custom_topics=r.get('custom_topics',False),topic_low=r.get('topic_low'),topic_high=r.get('topic_high'),number=p.get('number'),traitor=t in traitors(r),players=[dict(id=v['id'],name=v['name'],clue=v.get('clue',''),number=v.get('number') if end else None,traitor=end and k in traitors(r)) for k,v in r['players'].items()],order=[r['players'][k]['id'] for k in r.get('order',[])],chat=r['chat'][-100:],success=r.get('success'),round=r['round'],locked=r.get('locked',False),locked_players=[v['id'] for k,v in r['players'].items() if r.get('locked') or k in r.get('locked_players',[])],can_reorder=r['phase']=='order' and not r.get('locked') and t not in r.get('locked_players',[]),traitor_count=len(traitors(r)),offline=[r['players'][k]['id'] for k in offline(r)],voted=t in r.get('votes',{}),vote_count=len(r.get('votes',{})),votes={r['players'][k]['id']:[r['players'][x]['id'] for x in vs] for k,vs in r.get('votes',{}).items()} if end and r.get('vote_visibility','full')=='full' else {})
 def strict_json(raw):
  def pairs(items):
   result={}
@@ -86,11 +86,13 @@ async def api(req):
   prune_expired()
   if len(rooms)>=MAX_ROOMS:err('部屋数の上限に達しました')
   visibility=d.get('vote_visibility','full')
+  custom_topics=d.get('custom_topics',False)
+  if type(custom_topics) is not bool:err('お題設定が不正です')
   if visibility not in ('full','counts'):err('公開方式が不正です')
   if not name or unicodedata.normalize('NFKC',name)=='システム' or any(unicodedata.category(c) in ('Cc','Cs','Cf') for c in name):err('名前が不正です')
   code=secrets.token_hex(3).upper()
   while code in rooms:code=secrets.token_hex(3).upper()
-  t=secrets.token_urlsafe(24); r=dict(code=code,host=t,players={t:dict(name=name,id=secrets.token_hex(8),seen=time.time())},phase='lobby',mode='coop',category='全部',vote_visibility=visibility,chat=[],round=0);rooms[code]=r
+  t=secrets.token_urlsafe(24); r=dict(code=code,host=t,players={t:dict(name=name,id=secrets.token_hex(8),seen=time.time())},phase='lobby',mode='coop',category='全部',vote_visibility=visibility,custom_topics=custom_topics,chat=[],round=0);rooms[code]=r
  elif a=='join':
   prune_expired()
   r=rooms.get(code)
@@ -124,7 +126,18 @@ async def api(req):
    count=d.get('traitor_count',1) if mode=='traitor' else 0
    if type(count) is not int or (mode=='traitor' and not 1<=count<=(n-1)//2):err('裏切り者の人数が不正です')
    if offline(r):err('切断中の参加者がいます')
-   r.update(vote_visibility=visibility,mode=mode,category=cat,phase='clue',round=r['round']+1,topic=rng.choice(sum(TOPICS.values(),[]) if cat=='全部' else TOPICS[cat]),traitor=rng.choice(list(r['players'])) if mode=='traitor' else None,order=list(r['players']),success=None)
+   source=d.get('topic_source','auto')
+   if source not in ('auto','manual'):err('お題設定が不正です')
+   low=high=None
+   if source=='manual':
+    if not r.get('custom_topics',False):err('手動お題は無効です')
+    def field(key,limit):
+     value=d.get(key)
+     if not isinstance(value,str) or not value.strip() or len(value.strip())>limit or any(unicodedata.category(c) in ('Cc','Cf','Cs') for c in value):err('お題と両端の説明を正しく入力してください')
+     return value.strip()
+    topic=field('custom_topic',100);low=field('topic_low',60);high=field('topic_high',60)
+   else:topic=rng.choice(sum(TOPICS.values(),[]) if cat=='全部' else TOPICS[cat])
+   r.update(vote_visibility=visibility,mode=mode,category=cat,phase='clue',round=r['round']+1,topic=topic,topic_low=low,topic_high=high,traitor=rng.choice(list(r['players'])) if mode=='traitor' else None,order=list(r['players']),success=None)
    r.update(traitor=None,traitors=rng.sample(list(r['players']),count),locked=False,locked_players=[],votes={},identified=False,order_success=None)
    rng.shuffle(r['order']);r['order_version']=0
    for v,num in zip(r['players'].values(),rng.sample(range(1,101),n)):v.update(number=num,clue='')
