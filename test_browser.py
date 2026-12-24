@@ -41,5 +41,8 @@ class Browser(unittest.TestCase):
      for q in pages:
       expect(q.locator('#phase')).to_have_text('結果発表');self.assertTrue(q.evaluate('document.documentElement.scrollWidth <= innerWidth'))
      expect(h.locator('#play')).to_have_class('reveal-pop');h.emulate_media(reduced_motion='reduce');self.assertEqual(h.locator('#play').evaluate('(e)=>getComputedStyle(e).animationName'),'none')
+     h.locator('#clue').evaluate("e=>e.value='前回の回答'");h.locator('#manualOpen').click();h.locator('#customTopic').fill('前回の下書き');h.locator('#topicLow').fill('低い');h.locator('#topicHigh').fill('高い');h.locator('#manualCancel').click()
+     h.locator('.chat-panel summary').click();h.locator('#msg').fill('残すチャット');h.locator('.chat-panel form button').click();expect(h.locator('#messages')).to_contain_text('残すチャット');h.locator('#msg').fill('未送信チャット');h.locator('#autoStart').click();expect(h.locator('#clue')).to_be_visible();expect(h.locator('#clue')).to_have_value('');expect(h.locator('#customTopic')).to_have_value('');expect(h.locator('#topicLow')).to_have_value('');expect(h.locator('#topicHigh')).to_have_value('');expect(h.locator('#messages')).to_contain_text('残すチャット');expect(h.locator('#msg')).to_have_value('未送信チャット')
+     h.once('dialog',lambda d:d.dismiss());h.locator('#home').click();expect(h.locator('#game')).to_be_visible();h.once('dialog',lambda d:d.accept());h.locator('#home').click();expect(h.locator('#entry')).to_be_visible();expect(h.locator('#game')).to_be_hidden()
      self.assertEqual(errors,[]);b.close()
    finally:proc.terminate();proc.wait()
