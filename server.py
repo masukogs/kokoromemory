@@ -34,7 +34,7 @@ def transfer(r):
   if active:r['host']=active[0]
 def reset(r):
  r.update(phase='lobby',order=[],traitor=None,traitors=[],topic=None,topic_low=None,topic_high=None,success=None,locked=False,locked_players=[],votes={},identified=False,order_success=None)
- for v in r['players'].values():v.pop('number',None);v.pop('clue',None)
+ for v in r['players'].values():v.pop('number',None);v.pop('clue',None);v.pop('stamp',None)
 def finish(r):
  nums=[r['players'][k]['number'] for k in r['order']]
  counts={k:0 for k in r['players']}
@@ -44,7 +44,7 @@ def finish(r):
  identified=bool(ts) and min(counts[k] for k in ts)>max(counts[k] for k in others)
  r.update(phase='result',order_success=nums==sorted(nums,reverse=True),identified=identified,success=nums==sorted(nums,reverse=True) or identified)
 def view(r,t):
- p=r['players'][t]; counts={v['id']:sum(k in vs for vs in r.get('votes',{}).values()) for k,v in r['players'].items()}; end=r['phase']=='result'; return dict(order_version=r.get('order_version',0),order_success=r.get('order_success') if end else None,identified=r.get('identified') if end else None,vote_visibility=r.get('vote_visibility','full'),tallies=counts if end else {},allies=[r['players'][k]['id'] for k in traitors(r) if k!=t] if t in traitors(r) else [],code=r['code'],host=r['host']==t,me=p['id'],phase=r['phase'],mode=r['mode'],category=r['category'],topic=r.get('topic'),custom_topics=r.get('custom_topics',False),topic_low=r.get('topic_low'),topic_high=r.get('topic_high'),number=p.get('number'),traitor=t in traitors(r),players=[dict(id=v['id'],name=v['name'],clue=v.get('clue',''),number=v.get('number') if end else None,traitor=end and k in traitors(r)) for k,v in r['players'].items()],order=[r['players'][k]['id'] for k in r.get('order',[])],chat=r['chat'][-100:],success=r.get('success'),round=r['round'],locked=r.get('locked',False),locked_players=[v['id'] for k,v in r['players'].items() if r.get('locked') or k in r.get('locked_players',[])],can_reorder=r['phase']=='order' and not r.get('locked') and t not in r.get('locked_players',[]),traitor_count=len(traitors(r)),offline=[r['players'][k]['id'] for k in offline(r)],voted=t in r.get('votes',{}),vote_count=len(r.get('votes',{})),votes={r['players'][k]['id']:[r['players'][x]['id'] for x in vs] for k,vs in r.get('votes',{}).items()} if end and r.get('vote_visibility','full')=='full' else {})
+ p=r['players'][t]; counts={v['id']:sum(k in vs for vs in r.get('votes',{}).values()) for k,v in r['players'].items()}; end=r['phase']=='result'; return dict(order_version=r.get('order_version',0),order_success=r.get('order_success') if end else None,identified=r.get('identified') if end else None,vote_visibility=r.get('vote_visibility','full'),tallies=counts if end else {},allies=[r['players'][k]['id'] for k in traitors(r) if k!=t] if t in traitors(r) else [],code=r['code'],host=r['host']==t,me=p['id'],phase=r['phase'],mode=r['mode'],category=r['category'],topic=r.get('topic'),custom_topics=r.get('custom_topics',False),topic_low=r.get('topic_low'),topic_high=r.get('topic_high'),number=p.get('number'),traitor=t in traitors(r),players=[dict(id=v['id'],name=v['name'],clue=v.get('clue',''),stamp=v.get('stamp',''),number=v.get('number') if end else None,traitor=end and k in traitors(r)) for k,v in r['players'].items()],order=[r['players'][k]['id'] for k in r.get('order',[])],chat=r['chat'][-100:],success=r.get('success'),round=r['round'],locked=r.get('locked',False),locked_players=[v['id'] for k,v in r['players'].items() if r.get('locked') or k in r.get('locked_players',[])],can_reorder=r['phase']=='order' and not r.get('locked') and t not in r.get('locked_players',[]),traitor_count=len(traitors(r)),offline=[r['players'][k]['id'] for k in offline(r)],voted=t in r.get('votes',{}),vote_count=len(r.get('votes',{})),votes={r['players'][k]['id']:[r['players'][x]['id'] for x in vs] for k,vs in r.get('votes',{}).items()} if end and r.get('vote_visibility','full')=='full' else {})
 def strict_json(raw):
  def pairs(items):
   result={}
@@ -58,6 +58,11 @@ def strict_json(raw):
   if not math.isfinite(result):raise ValueError('non-finite JSON number')
   return result
  return json.loads(raw,object_pairs_hook=pairs,parse_constant=invalid_constant,parse_float=finite_float)
+STAMPS=('💕','🤣','😇','😈','🔥','❄️','✨','💀','🐱')
+def validate_stamp(d):
+ stamp=d.get('stamp','')
+ if not isinstance(stamp,str) or stamp not in ('',*STAMPS):err('不正なスタンプです')
+ return stamp
 async def api(req):
  if req.content_length is not None and req.content_length>16384:raise web.HTTPRequestEntityTooLarge(max_size=16384,actual_size=req.content_length)
  if req.content_type!='application/json':err('JSON形式で送信してください')
@@ -113,7 +118,7 @@ async def api(req):
     if host:r['host']=next(iter(r['players']));transfer(r)
     if phase!='lobby':
      reset(r)
-     for v in r['players'].values():v.pop('number',None);v.pop('clue',None)
+     for v in r['players'].values():v.pop('number',None);v.pop('clue',None);v.pop('stamp',None)
      r['chat'].append(dict(name='システム',text='退出によりラウンドを終了しました。進行中の勝敗は無効です。'));r['chat']=r['chat'][-100:]
    save();return web.json_response({'left':True})
   elif a=='start':
@@ -140,12 +145,13 @@ async def api(req):
    r.update(vote_visibility=visibility,mode=mode,category=cat,phase='clue',round=r['round']+1,topic=topic,topic_low=low,topic_high=high,traitor=rng.choice(list(r['players'])) if mode=='traitor' else None,order=list(r['players']),success=None)
    r.update(traitor=None,traitors=rng.sample(list(r['players']),count),locked=False,locked_players=[],votes={},identified=False,order_success=None)
    rng.shuffle(r['order']);r['order_version']=0
-   for v,num in zip(r['players'].values(),rng.sample(range(1,101),n)):v.update(number=num,clue='')
+   for v,num in zip(r['players'].values(),rng.sample(range(1,101),n)):v.update(number=num,clue='',stamp='')
   elif a=='clue':
    if phase!='clue':err('回答時間外です')
    s=d.get('text',''); s=s.strip()[:100] if isinstance(s,str) else ''
    if not s or any(c.isdecimal() or unicodedata.category(c) in ('Cc','Cf','Cs') for c in s):err('数字を使わず回答してください')
-   p['clue']=s
+   stamp=validate_stamp(d)
+   p['clue']=s;p['stamp']=stamp
    if all(v.get('clue') for v in r['players'].values()):r['phase']='order'
   elif a in ('move','reorder'):
    if type(d.get('version')) is not int or d.get('version') != r.get('order_version',0):err('並び順が更新されました。再操作してください')
@@ -191,8 +197,9 @@ async def api(req):
   elif a=='chat':
    s=d.get('text',''); s=s.strip()[:300] if isinstance(s,str) else ''
    if any(unicodedata.category(c) in ('Cc','Cf','Cs') for c in s):err('不正な文字です')
-   if s and time.time()-p.get('last_chat',0)<0.5:err('少し待ってから送信してください')
-   if s:p['last_chat']=time.time();r['chat'].append(dict(name=p['name'],text=s));r['chat']=r['chat'][-100:]
+   stamp=validate_stamp(d)
+   if (s or stamp) and time.time()-p.get('last_chat',0)<0.5:err('少し待ってから送信してください')
+   if s or stamp:p['last_chat']=time.time();r['chat'].append(dict(name=p['name'],text=s,**({'stamp':stamp} if stamp else {})));r['chat']=r['chat'][-100:]
   elif a!='state':err('不明な操作')
  if a!='state' or r.get('persisted_host')!=r['host'] or time.time()-r.get('last_checkpoint',0)>=10:
   r['persisted_host']=r['host'];r['last_checkpoint']=time.time();save()
