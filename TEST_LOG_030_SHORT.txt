@@ -1,0 +1,1 @@
+{"seconds": 20.0, "players": 8, "mode": "traitor", "rounds": 2, "polls": 136, "max_poll_batch_seconds": 0.007, "db_bytes": 8192, "sqlite_integrity": "ok", "result": "PASS"}

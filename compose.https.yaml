@@ -1,0 +1,20 @@
+services:
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      game:
+        condition: service_healthy
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      KOKORO_PUBLIC_ORIGIN: ${KOKORO_PUBLIC_ORIGIN:?Set the actual HTTPS origin}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - proxy-data:/data
+      - proxy-config:/config
+volumes:
+  proxy-data:
+  proxy-config:

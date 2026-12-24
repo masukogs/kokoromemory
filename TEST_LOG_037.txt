@@ -1,0 +1,6 @@
+Blueprint YAML structure: PASS (local only)
+----------------------------------------------------------------------
+Ran 10 tests in 0.094s
+
+OK
+PASS: timeout, HTTP 400/503, polling error retention, recovery, busy release, timer cleanup

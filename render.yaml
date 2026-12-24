@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: kokoromemory
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: KOKORO_DB
+        value: /tmp/kokoromemory.sqlite3

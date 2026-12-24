@@ -1,0 +1,10 @@
+test_ambiguous_origin_headers (test_security.Security.test_ambiguous_origin_headers) ... ok
+test_external_assets (test_security.Security.test_external_assets) ... ok
+test_headers_and_health (test_security.Security.test_headers_and_health) ... ok
+test_invalid (test_security.Security.test_invalid) ... ok
+test_unicode_and_content_type (test_security.Security.test_unicode_and_content_type) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.056s
+
+OK

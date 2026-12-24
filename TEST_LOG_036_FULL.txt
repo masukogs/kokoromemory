@@ -1,0 +1,77 @@
+test_concurrent_moves (test_game.Game.test_concurrent_moves) ... ok
+test_counts_and_disconnect (test_game.Game.test_counts_and_disconnect) ... ok
+test_flow (test_game.Game.test_flow) ... ok
+test_invalid_types (test_game.Game.test_invalid_types) ... ok
+test_multiple_votes (test_game.Game.test_multiple_votes) ... ok
+test_privacy_transfer_and_win (test_game.Game.test_privacy_transfer_and_win) ... ok
+test_reorder (test_game.Game.test_reorder) ... ok
+test_concurrent_moves (test_game.Game.test_concurrent_moves) ... ok
+test_counts_and_disconnect (test_game.Game.test_counts_and_disconnect) ... ok
+test_flow (test_game.Game.test_flow) ... ok
+test_invalid_types (test_game.Game.test_invalid_types) ... ok
+test_multiple_votes (test_game.Game.test_multiple_votes) ... ok
+test_privacy_transfer_and_win (test_game.Game.test_privacy_transfer_and_win) ... ok
+test_reorder (test_game.Game.test_reorder) ... ok
+test_concurrent_moves (test_multi.Multi.test_concurrent_moves) ... ok
+test_counts_and_disconnect (test_multi.Multi.test_counts_and_disconnect) ... ok
+test_flow (test_multi.Multi.test_flow) ... ok
+test_invalid_types (test_multi.Multi.test_invalid_types) ... ok
+test_multi_room (test_multi.Multi.test_multi_room) ... ok
+test_multiple_votes (test_multi.Multi.test_multiple_votes) ... ok
+test_privacy_transfer_and_win (test_multi.Multi.test_privacy_transfer_and_win) ... ok
+test_reorder (test_multi.Multi.test_reorder) ... ok
+test_room_limit (test_multi.Multi.test_room_limit) ... ok
+test_catalog (test_topics.Topics.test_catalog) ... ok
+test_ambiguous_origin_headers (test_security.Security.test_ambiguous_origin_headers) ... ok
+test_external_assets (test_security.Security.test_external_assets) ... ok
+test_headers_and_health (test_security.Security.test_headers_and_health) ... ok
+test_invalid (test_security.Security.test_invalid) ... ok
+test_unicode_and_content_type (test_security.Security.test_unicode_and_content_type) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 2.427s
+
+OK
+10 rooms / 80 sessions / 800 polls: 1.05s
+test_origin (test_release.OriginAndText.test_origin) ... ok
+test_text (test_release.OriginAndText.test_text) ... ok
+test_copy_manifest (test_release.Packaging.test_copy_manifest) ... ok
+test_cross_site (test_release.Release.test_cross_site) ... ok
+test_nested_json (test_release.Release.test_nested_json) ... ok
+test_reserved_name (test_hardening.Hardening.test_reserved_name) ... ok
+test_rng (test_hardening.Hardening.test_rng) ... ok
+test_final_checkpoint (test_shutdown.Shutdown.test_final_checkpoint) ... ok
+test_active_room_retained (test_expiry.Expiry.test_active_room_retained) ... ok
+test_expired_join_and_resume (test_expiry.Expiry.test_expired_join_and_resume) ... ok
+test_startup_and_periodic_expiry (test_periodic.Periodic.test_startup_and_periodic_expiry) ... ok
+test_ambiguous_json (test_strict_json.StrictJSON.test_ambiguous_json) ... ok
+test_overflow_and_encoding (test_strict_json.StrictJSON.test_overflow_and_encoding) ... ok
+test_valid_json (test_strict_json.StrictJSON.test_valid_json) ... ok
+test_invalid_and_missing (test_backup.BackupTests.test_invalid_and_missing) ... ok
+test_live_wal_and_no_overwrite (test_backup.BackupTests.test_live_wal_and_no_overwrite) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.118s
+
+OK
+test_repeated_rounds (test_soak.Soak.test_repeated_rounds) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.434s
+
+OK
+100 rounds / 1900 requests: 2.39s
+test_all_phases (test_restore.Restore.test_all_phases) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 7.945s
+
+OK
+test_restart_and_load (test_live.Live.test_restart_and_load) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.024s
+
+OK
+800 HTTP polls: 0.30s
+PASS: timeout, HTTP 400/503, polling error retention, recovery, busy release, timer cleanup

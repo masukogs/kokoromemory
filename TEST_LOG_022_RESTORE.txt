@@ -1,0 +1,6 @@
+test_all_phases (test_restore.Restore.test_all_phases) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 17.895s
+
+OK

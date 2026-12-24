@@ -1,0 +1,8 @@
+....................Executing <Task pending name='Task-1481' coro=<Multi.test_multi_room() running at /mnt/data/v11/kokoromemory/test_multi.py:13> wait_for=<_GatheringFuture pending cb=[Task.task_wakeup()] created at /usr/lib/python3.13/asyncio/tasks.py:765> cb=[_run_until_complete_cb() at /usr/lib/python3.13/asyncio/base_events.py:181] created at /usr/lib/python3.13/asyncio/runners.py:100> took 0.133 seconds
+......
+----------------------------------------------------------------------
+Ran 26 tests in 20.339s
+
+OK
+800 HTTP polls: 0.32s
+10 rooms / 80 sessions / 800 polls: 1.37s

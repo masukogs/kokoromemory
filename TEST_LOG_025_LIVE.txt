@@ -1,0 +1,7 @@
+test_restart_and_load (test_live.Live.test_restart_and_load) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 11.208s
+
+OK
+800 HTTP polls: 0.91s

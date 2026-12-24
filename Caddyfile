@@ -1,0 +1,3 @@
+{$KOKORO_PUBLIC_ORIGIN} {
+    reverse_proxy game:8080
+}

@@ -1,0 +1,7 @@
+test_repeated_rounds (test_soak.Soak.test_repeated_rounds) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.318s
+
+OK
+100 rounds / 1900 requests: 4.25s

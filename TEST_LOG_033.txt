@@ -1,0 +1,4 @@
+Local HTTP + SQLite process restart
+Prepared two-player active round
+PASS: both sessions, secret numbers, clue, topic and phase restored
+Docker and external CI not run.

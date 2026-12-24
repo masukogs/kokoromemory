@@ -1,0 +1,9 @@
+........................Executing <Handle _SelectorSocketTransport._read_ready() created at /usr/lib/python3.13/asyncio/selector_events.py:276> took 0.106 seconds
+.......
+----------------------------------------------------------------------
+Ran 31 tests in 20.780s
+
+OK
+10 rooms / 80 sessions / 800 polls: 1.17s
+800 HTTP polls: 0.27s
+100 rounds / 1900 requests: 2.44s

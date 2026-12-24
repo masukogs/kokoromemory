@@ -1,0 +1,35 @@
+test_concurrent_moves (test_game.Game.test_concurrent_moves) ... ok
+test_counts_and_disconnect (test_game.Game.test_counts_and_disconnect) ... ok
+test_flow (test_game.Game.test_flow) ... ok
+test_invalid_types (test_game.Game.test_invalid_types) ... ok
+test_multiple_votes (test_game.Game.test_multiple_votes) ... ok
+test_privacy_transfer_and_win (test_game.Game.test_privacy_transfer_and_win) ... ok
+test_reorder (test_game.Game.test_reorder) ... ok
+test_concurrent_moves (test_game.Game.test_concurrent_moves) ... ok
+test_counts_and_disconnect (test_game.Game.test_counts_and_disconnect) ... ok
+test_flow (test_game.Game.test_flow) ... ok
+test_invalid_types (test_game.Game.test_invalid_types) ... ok
+test_multiple_votes (test_game.Game.test_multiple_votes) ... ok
+test_privacy_transfer_and_win (test_game.Game.test_privacy_transfer_and_win) ... ok
+test_reorder (test_game.Game.test_reorder) ... ok
+test_concurrent_moves (test_multi.Multi.test_concurrent_moves) ... ok
+test_counts_and_disconnect (test_multi.Multi.test_counts_and_disconnect) ... ok
+test_flow (test_multi.Multi.test_flow) ... ok
+test_invalid_types (test_multi.Multi.test_invalid_types) ... ok
+test_multi_room (test_multi.Multi.test_multi_room) ... Executing <Task pending name='Task-4202' coro=<AioHTTPTestCase.asyncTearDown() running at /opt/pyvenv/lib/python3.13/site-packages/aiohttp/test_utils.py:562> wait_for=<Task pending name='Task-4203' coro=<_wait_for_close() running at /opt/pyvenv/lib/python3.13/site-packages/aiohttp/connector.py:138> wait_for=<_GatheringFuture pending cb=[Task.task_wakeup()] created at /usr/lib/python3.13/asyncio/tasks.py:765> cb=[Task.task_wakeup()] created at /opt/pyvenv/lib/python3.13/site-packages/aiohttp/connector.py:512> cb=[_run_until_complete_cb() at /usr/lib/python3.13/asyncio/base_events.py:181] created at /usr/lib/python3.13/asyncio/runners.py:100> took 0.161 seconds
+ok
+test_multiple_votes (test_multi.Multi.test_multiple_votes) ... ok
+test_privacy_transfer_and_win (test_multi.Multi.test_privacy_transfer_and_win) ... ok
+test_reorder (test_multi.Multi.test_reorder) ... ok
+test_room_limit (test_multi.Multi.test_room_limit) ... ok
+test_catalog (test_topics.Topics.test_catalog) ... ok
+test_external_assets (test_security.Security.test_external_assets) ... ok
+test_headers_and_health (test_security.Security.test_headers_and_health) ... ok
+test_invalid (test_security.Security.test_invalid) ... ok
+test_unicode_and_content_type (test_security.Security.test_unicode_and_content_type) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 4.301s
+
+OK
+10 rooms / 80 sessions / 800 polls: 1.79s

@@ -1,0 +1,1 @@
+{"seconds": 15.0, "players": 8, "rounds": 3, "polls": 240, "max_poll_batch_seconds": 0.021, "db_bytes": 8192, "sqlite_integrity": "ok", "result": "PASS"}

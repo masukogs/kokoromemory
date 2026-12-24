@@ -1,0 +1,7 @@
+test_invalid_and_missing (test_backup.BackupTests.test_invalid_and_missing) ... ok
+test_live_wal_and_no_overwrite (test_backup.BackupTests.test_live_wal_and_no_overwrite) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.012s
+
+OK

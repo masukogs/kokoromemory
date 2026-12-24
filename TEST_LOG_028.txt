@@ -1,0 +1,7 @@
+..................Executing <Task pending name='Task-4202' coro=<AioHTTPTestCase.asyncTearDown() running at /opt/pyvenv/lib/python3.13/site-packages/aiohttp/test_utils.py:562> wait_for=<Task pending name='Task-4203' coro=<_wait_for_close() running at /opt/pyvenv/lib/python3.13/site-packages/aiohttp/connector.py:138> wait_for=<_GatheringFuture pending cb=[Task.task_wakeup()] created at /usr/lib/python3.13/asyncio/tasks.py:765> cb=[Task.task_wakeup()] created at /opt/pyvenv/lib/python3.13/site-packages/aiohttp/connector.py:512> cb=[_run_until_complete_cb() at /usr/lib/python3.13/asyncio/base_events.py:181] created at /usr/lib/python3.13/asyncio/runners.py:100> took 0.132 seconds
+..........
+----------------------------------------------------------------------
+Ran 28 tests in 4.062s
+
+OK
+10 rooms / 80 sessions / 800 polls: 1.81s
