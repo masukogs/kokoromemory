@@ -26,8 +26,9 @@ class Browser(unittest.TestCase):
      h.locator('#order .item').nth(1).drag_to(h.locator('#order .item').first);expect(h.locator('#order .item').first).to_have_attribute('data-player',original)
      # Exercise real touch pointer events through Chromium's CDP input interface.
      mobile=pages[1];items=mobile.locator('#order .item');expect(items.first).to_have_attribute('data-player',original)
-     grip=items.first.locator('.touch-grip');grip.scroll_into_view_if_needed();start=grip.bounding_box();end=items.nth(1).bounding_box();self.assertIsNotNone(start);self.assertIsNotNone(end)
+     grip=items.first.locator('.touch-grip');items.nth(1).scroll_into_view_if_needed();grip.scroll_into_view_if_needed();start=grip.bounding_box();end=items.nth(1).bounding_box();self.assertIsNotNone(start);self.assertIsNotNone(end)
      cdp=mobile.context.new_cdp_session(mobile);x=start['x']+start['width']/2;y=start['y']+start['height']/2;tx=end['x']+end['width']/2;ty=end['y']+end['height']/2
+     self.assertTrue(mobile.evaluate('([x,y])=>!!document.elementFromPoint(x,y)?.closest(".touch-grip")',[x,y]));self.assertTrue(mobile.evaluate('([x,y])=>!!document.elementFromPoint(x,y)?.closest("#order .item")',[tx,ty]))
      cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
      try:
       for step in range(1,6):cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+(tx-x)*step/5,'y':y+(ty-y)*step/5}]})
