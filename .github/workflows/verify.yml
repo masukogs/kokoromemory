@@ -1,0 +1,56 @@
+name: Release checks
+on: [workflow_dispatch, push]
+permissions:
+  contents: read
+jobs:
+  server:
+    timeout-minutes: 90
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r requirements.txt
+      - run: sh verify.sh
+      - run: python endurance.py --seconds 3600 --players 8 --traitors 3
+      - run: python endurance.py --seconds 60 --players 2 --mode coop
+      - run: python endurance.py --seconds 60 --players 4 --traitors 1
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t kokoromemory:ci .
+      - run: |
+          docker run -d --name kokoro -p 127.0.0.1:8080:8080 -v kokoro-ci:/data kokoromemory:ci
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/health
+          curl -fsS http://127.0.0.1:8080/game.js >/dev/null
+          curl -fsS http://127.0.0.1:8080/style.css >/dev/null
+          python3 deployment_check.py prepare --snapshot /tmp/kokoro-ci-state.json
+          docker restart kokoro
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/health
+          python3 deployment_check.py verify --snapshot /tmp/kokoro-ci-state.json
+      - if: always()
+        run: |
+          docker logs kokoro || true
+          rm -f /tmp/kokoro-ci-state.json
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          set -o pipefail
+          python -m unittest -v test_browser 2>&1 | tee browser-ci.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-results
+          path: browser-ci.log
