@@ -31,7 +31,7 @@ jobs:
           curl -fsS http://127.0.0.1:8080/style.css >/dev/null
           python3 deployment_check.py prepare --snapshot /tmp/kokoro-ci-state.json
           docker restart kokoro
-          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/health
+          curl --retry 30 --retry-all-errors --retry-delay 2 --connect-timeout 2 --max-time 5 -fsS http://127.0.0.1:8080/health
           python3 deployment_check.py verify --snapshot /tmp/kokoro-ci-state.json
       - if: always()
         run: |
