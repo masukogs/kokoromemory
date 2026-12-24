@@ -55,12 +55,12 @@ class Game(AioHTTPTestCase):
      await self.call('start',h,mode=mode,category='全部',traitor_count=count)
      r=rooms[h['code']];ts=r['traitors'];ks=list(r['players'])
      for k in ks:self.assertEqual(len(view(r,k)['allies']),count-1 if k in ts else 0)
-     r['order']=sorted(ks,key=lambda k:r['players'][k]['number'],reverse=True)
+     r['order']=sorted(ks,key=lambda k:r['players'][k]['number'],reverse=False)
      if ts:
       r['votes']={k:ts[:] for k in ks if k not in ts}
       finish(r);self.assertTrue(r['identified']);self.assertTrue(r['success']);self.assertFalse(view(r,ks[0])['votes'])
      r['votes']={};finish(r);self.assertFalse(r['success'])
-     r['order'].reverse();finish(r);self.assertTrue(r['success'])
+     r['order'].reverse();finish(r);self.assertTrue(r['success']);self.assertTrue(r['order_success'])
    r['players'][h['token']]['seen']=time.time()-61
    x=await self.call('state',ps[1]);self.assertTrue(x['state']['host'])
    x=await self.call('state',h);self.assertFalse(x['state']['host'])
@@ -118,4 +118,24 @@ class Game(AioHTTPTestCase):
   await self.call('start',h,mode='coop',category='全部')
   await self.call('clue',h,text=None,status=400)
   await self.call('clue',h,text={'x':'y'},status=400)
+
+ async def test_individual_lock(self):
+  x=await self.call('create',name='host');h=dict(code=x['state']['code'],token=x['token']);hid=x['state']['me']
+  x=await self.call('join',code=h['code'],name='guest');g=dict(code=h['code'],token=x['token']);gid=x['state']['me']
+  await self.call('start',h,mode='coop',category='全部')
+  await self.call('clue',h,text='例');x=await self.call('clue',g,text='例');ids=x['state']['order']
+  await self.call('lock',g,id=hid,locked=True,status=400)
+  await self.call('lock',h,id='missing',locked=True,status=400)
+  await self.call('lock',h,id=gid,locked=True)
+  self.assertFalse((await self.call('state',g))['state']['can_reorder'])
+  await self.call('move',g,id=ids[0],delta=1,version=0,status=400)
+  await self.call('reorder',g,ids=ids[::-1],version=0,status=400)
+  await self.call('reorder',h,ids=ids[::-1],version=0)
+  await self.call('lock',h,locked=True)
+  await self.call('lock',h,id=gid,locked=False)
+  self.assertFalse((await self.call('state',h))['state']['can_reorder'])
+  await self.call('reorder',g,ids=ids,version=1)
+  await self.call('reveal',h,version=2)
+  await self.call('start',h,mode='coop',category='全部')
+  self.assertEqual((await self.call('state',g))['state']['locked_players'],[])
 if __name__=='__main__':unittest.main()

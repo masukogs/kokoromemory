@@ -18,10 +18,11 @@ class Browser(unittest.TestCase):
       if i==0:q.get_by_text('部屋を作る',exact=True).click();expect(q.locator('#room')).to_contain_text('部屋 ');code=q.locator('#room').inner_text().split()[1]
       else:q.locator('#code').fill(code);q.get_by_role('button',name='参加',exact=True).click();expect(q.locator('#game')).to_be_visible()
       pages.append(q)
-     h=pages[0];expect(h.locator('#people')).to_contain_text('4/8');h.locator('#mode').select_option('traitor');h.get_by_text('開始 / 再戦').click()
+     h=pages[0];expect(h.locator('#roomDetails')).not_to_have_attribute('open','');h.locator('#roomDetails summary').click();expect(h.locator('#people')).to_contain_text('4/8');h.locator('#roomDetails summary').click();h.locator('#mode').select_option('traitor');h.get_by_text('開始 / 再戦').click()
      for q in pages:
       expect(q.locator('#clue')).to_be_visible();q.locator('#clue').fill('例');q.get_by_role('button',name='回答',exact=True).click()
-     expect(h.locator('#lock')).to_be_visible();h.locator('#lock').click();expect(h.locator('#order button')).to_have_count(0);h.locator('#lock').click();expect(h.locator('#order button')).to_have_count(12)
+     expect(h.locator('#highEnd')).to_contain_text('100');expect(h.locator('#lowEnd')).to_contain_text('1');self.assertTrue(h.locator('#highEnd').evaluate('(e)=>e.getBoundingClientRect().top') < h.locator('#lowEnd').evaluate('(e)=>e.getBoundingClientRect().top'));expect(h.locator('#lowEnd')).to_be_visible();expect(h.locator('#highEnd')).to_be_visible();h.locator('#lockPanel summary').click();expect(h.locator('#lock')).to_be_visible();h.locator('#lock').click();expect(h.locator('#order button')).to_have_count(0);h.locator('#lock').click();expect(h.locator('#order button')).to_have_count(12)
+     h.locator('#lockPlayers label').nth(1).locator('input').click();expect(pages[1].locator('#order button')).to_have_count(0);expect(h.locator('#order button')).to_have_count(12);h.locator('#lockPlayers label').nth(1).locator('input').click();expect(pages[1].locator('#order button')).to_have_count(12);h.locator('#lockPanel summary').click()
      first=h.locator('#order .item').first; original=first.get_attribute('data-player');first.get_by_role('button',name='下へ').click();expect(h.locator('#order .item').nth(1)).to_have_attribute('data-player',original)
      h.locator('#order .item').nth(1).drag_to(h.locator('#order .item').first);expect(h.locator('#order .item').first).to_have_attribute('data-player',original)
      # Exercise real touch pointer events through Chromium's CDP input interface.

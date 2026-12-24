@@ -33,7 +33,7 @@ def transfer(r):
   active=[k for k in r['players'] if k not in offline(r)]
   if active:r['host']=active[0]
 def reset(r):
- r.update(phase='lobby',order=[],traitor=None,traitors=[],topic=None,success=None,locked=False,votes={},identified=False,order_success=None)
+ r.update(phase='lobby',order=[],traitor=None,traitors=[],topic=None,success=None,locked=False,locked_players=[],votes={},identified=False,order_success=None)
  for v in r['players'].values():v.pop('number',None);v.pop('clue',None)
 def finish(r):
  nums=[r['players'][k]['number'] for k in r['order']]
@@ -42,9 +42,9 @@ def finish(r):
   for k in vs:counts[k]+=1
  ts=traitors(r); others=[k for k in counts if k not in ts]
  identified=bool(ts) and min(counts[k] for k in ts)>max(counts[k] for k in others)
- r.update(phase='result',order_success=nums==sorted(nums),identified=identified,success=nums==sorted(nums) or identified)
+ r.update(phase='result',order_success=nums==sorted(nums,reverse=True),identified=identified,success=nums==sorted(nums,reverse=True) or identified)
 def view(r,t):
- p=r['players'][t]; counts={v['id']:sum(k in vs for vs in r.get('votes',{}).values()) for k,v in r['players'].items()}; end=r['phase']=='result'; return dict(order_version=r.get('order_version',0),order_success=r.get('order_success') if end else None,identified=r.get('identified') if end else None,vote_visibility=r.get('vote_visibility','full'),tallies=counts if end else {},allies=[r['players'][k]['id'] for k in traitors(r) if k!=t] if t in traitors(r) else [],code=r['code'],host=r['host']==t,me=p['id'],phase=r['phase'],mode=r['mode'],category=r['category'],topic=r.get('topic'),number=p.get('number'),traitor=t in traitors(r),players=[dict(id=v['id'],name=v['name'],clue=v.get('clue',''),number=v.get('number') if end else None,traitor=end and k in traitors(r)) for k,v in r['players'].items()],order=[r['players'][k]['id'] for k in r.get('order',[])],chat=r['chat'][-100:],success=r.get('success'),round=r['round'],locked=r.get('locked',False),traitor_count=len(traitors(r)),offline=[r['players'][k]['id'] for k in offline(r)],voted=t in r.get('votes',{}),vote_count=len(r.get('votes',{})),votes={r['players'][k]['id']:[r['players'][x]['id'] for x in vs] for k,vs in r.get('votes',{}).items()} if end and r.get('vote_visibility','full')=='full' else {})
+ p=r['players'][t]; counts={v['id']:sum(k in vs for vs in r.get('votes',{}).values()) for k,v in r['players'].items()}; end=r['phase']=='result'; return dict(order_version=r.get('order_version',0),order_success=r.get('order_success') if end else None,identified=r.get('identified') if end else None,vote_visibility=r.get('vote_visibility','full'),tallies=counts if end else {},allies=[r['players'][k]['id'] for k in traitors(r) if k!=t] if t in traitors(r) else [],code=r['code'],host=r['host']==t,me=p['id'],phase=r['phase'],mode=r['mode'],category=r['category'],topic=r.get('topic'),number=p.get('number'),traitor=t in traitors(r),players=[dict(id=v['id'],name=v['name'],clue=v.get('clue',''),number=v.get('number') if end else None,traitor=end and k in traitors(r)) for k,v in r['players'].items()],order=[r['players'][k]['id'] for k in r.get('order',[])],chat=r['chat'][-100:],success=r.get('success'),round=r['round'],locked=r.get('locked',False),locked_players=[v['id'] for k,v in r['players'].items() if r.get('locked') or k in r.get('locked_players',[])],can_reorder=r['phase']=='order' and not r.get('locked') and t not in r.get('locked_players',[]),traitor_count=len(traitors(r)),offline=[r['players'][k]['id'] for k in offline(r)],voted=t in r.get('votes',{}),vote_count=len(r.get('votes',{})),votes={r['players'][k]['id']:[r['players'][x]['id'] for x in vs] for k,vs in r.get('votes',{}).items()} if end and r.get('vote_visibility','full')=='full' else {})
 def strict_json(raw):
  def pairs(items):
   result={}
@@ -125,7 +125,7 @@ async def api(req):
    if type(count) is not int or (mode=='traitor' and not 1<=count<=(n-1)//2):err('裏切り者の人数が不正です')
    if offline(r):err('切断中の参加者がいます')
    r.update(vote_visibility=visibility,mode=mode,category=cat,phase='clue',round=r['round']+1,topic=rng.choice(sum(TOPICS.values(),[]) if cat=='全部' else TOPICS[cat]),traitor=rng.choice(list(r['players'])) if mode=='traitor' else None,order=list(r['players']),success=None)
-   r.update(traitor=None,traitors=rng.sample(list(r['players']),count),locked=False,votes={},identified=False,order_success=None)
+   r.update(traitor=None,traitors=rng.sample(list(r['players']),count),locked=False,locked_players=[],votes={},identified=False,order_success=None)
    rng.shuffle(r['order']);r['order_version']=0
    for v,num in zip(r['players'].values(),rng.sample(range(1,101),n)):v.update(number=num,clue='')
   elif a=='clue':
@@ -136,7 +136,7 @@ async def api(req):
    if all(v.get('clue') for v in r['players'].values()):r['phase']='order'
   elif a in ('move','reorder'):
    if type(d.get('version')) is not int or d.get('version') != r.get('order_version',0):err('並び順が更新されました。再操作してください')
-   if phase!='order' or r.get('locked'):err('並べ替えできません')
+   if phase!='order' or r.get('locked') or t in r.get('locked_players',[]):err('並べ替えできません')
    if a=='reorder':
     ids=d.get('ids'); lookup={v['id']:k for k,v in r['players'].items()}
     if not isinstance(ids,list) or len(ids)!=len(lookup) or any(not isinstance(x,str) or x not in lookup for x in ids) or len(set(ids))!=len(ids):err('並び順が不正です')
@@ -154,7 +154,15 @@ async def api(req):
    else:finish(r)
   elif a=='lock':
    if not host or phase!='order' or type(d.get('locked')) is not bool:err('ロック操作不可')
-   r['locked']=d['locked']
+   if 'id' in d:
+    target=next((k for k,v in r['players'].items() if v['id']==d['id']),None)
+    if target is None:err('参加者が不正です')
+    locks=set(r['players']) if r.get('locked') else set(r.get('locked_players',[]))
+    if d['locked']:locks.add(target)
+    else:locks.discard(target)
+    r['locked']=False;r['locked_players']=list(locks)
+   else:
+    r['locked']=d['locked'];r['locked_players']=[]
   elif a=='vote':
    if phase!='vote' or t in r['votes']:err('投票できません')
    ids=d.get('ids'); lookup={v['id']:k for k,v in r['players'].items()}
