@@ -23,7 +23,10 @@ class Live(unittest.TestCase):
      before=[call('state',q)['state'] for q in ps];p.terminate();p.wait();p=start()
      after=[call('state',q)['state'] for q in ps];self.assertEqual(before,after);self.assertEqual(after[0]['phase'],phase);return after
     restart('lobby');call('start',h,mode='traitor',category='全部',traitor_count=2);restart('clue')
-    for q in ps:call('clue',q,text='例')
+    lookup={call('state',q)['state']['me']:q for q in ps};st=call('state',h)['state']
+    for i,k in enumerate(st['answer_order']):
+     call('clue',lookup[k],text='例',position=i,round=st['round'])
+     if i==0:restart('clue')
     states=restart('order');call('reveal',h,version=0);restart('vote')
     ids=[x['me'] for x in states]
     for i,q in enumerate(ps):call('vote',q,ids=[x for x in ids if x!=ids[i]][:2])

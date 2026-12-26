@@ -13,8 +13,9 @@ class Soak(AioHTTPTestCase):
   start=time.monotonic()
   for n in range(100):
    await call('start',h,mode='traitor',category='全部',traitor_count=2)
-   states=await asyncio.gather(*(call('clue',q,text='例') for q in ps));ids=[x['state']['me'] for x in states]
+   states=[await call('state',q) for q in ps];ids=[x['state']['me'] for x in states];st=states[0]['state']
+   for i,k in enumerate(st['answer_order']):await call('clue',ps[ids.index(k)],text='例',position=i,round=st['round'])
    await call('reveal',h,version=0)
    await asyncio.gather(*(call('vote',q,ids=[x for x in ids if x!=ids[i]][:2]) for i,q in enumerate(ps)))
    x=await call('state',h);self.assertEqual(x['state']['phase'],'result');self.assertEqual(x['state']['round'],n+1)
-  print(f'100 rounds / 1900 requests: {time.monotonic()-start:.2f}s')
+  print(f'100 rounds / 2700 requests: {time.monotonic()-start:.2f}s')

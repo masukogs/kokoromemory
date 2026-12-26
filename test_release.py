@@ -33,7 +33,7 @@ class OriginAndText(AioHTTPTestCase):
   async def call(action,status=200,**kw):
    r=await self.client.post('/api',json=dict(action=action,**kw));self.assertEqual(r.status,status,await r.text());return await r.json() if status==200 else None
   x=await call('create',name='A');h=dict(code=x['state']['code'],token=x['token'])
-  await call('join',code=h['code'],name='B')
+  g=await call('join',code=h['code'],name='B')
   await call('chat',400,**h,text='a\u202eb');await call('chat',**h,text='日本語')
-  await call('start',**h,mode='coop',category='一般')
+  x=await call('start',**h,mode='coop',category='一般');h=dict(code=h['code'],token=x['token'] if x['state']['current_answerer']==x['state']['me'] else g['token'],position=0,round=x['state']['round'])
   await call('clue',400,**h,text='a\u202eb');await call('clue',**h,text='日本語')

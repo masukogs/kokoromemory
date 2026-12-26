@@ -16,8 +16,8 @@ def main():
         host = dict(code=x['state']['code'], token=x['token'])
         x = call('join', code=host['code'], name='deployment-guest')
         guest = dict(code=host['code'], token=x['token'])
-        call('start', **host, mode='coop', category='全部')
-        call('clue', **host, text='保存確認')
+        st=call('start', **host, mode='coop', category='全部')['state']
+        call('clue', **(host if st['current_answerer']==st['me'] else guest), text='保存確認',position=0,round=st['round'])
         sessions = [host, guest]
         snapshot = dict(sessions=sessions, states=[call('state', **s)['state'] for s in sessions])
         with args.snapshot.open('x', encoding='utf-8') as f:
@@ -27,7 +27,7 @@ def main():
         snapshot = json.loads(args.snapshot.read_text(encoding='utf-8'))
         actual = [call('state', **s)['state'] for s in snapshot['sessions']]
         for before, after in zip(snapshot['states'], actual):
-            for field in ('code','me','number','phase','players','topic','round'):
+            for field in ('code','me','number','phase','players','topic','round','answer_order','current_answerer','order'):
                 if before[field] != after[field]:
                     raise RuntimeError('Restoration mismatch: '+field)
         print('PASS: both sessions, secret numbers, clue, topic and phase restored')

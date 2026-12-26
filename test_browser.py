@@ -19,8 +19,14 @@ class Browser(unittest.TestCase):
       else:q.locator('#code').fill(code);q.get_by_role('button',name='参加',exact=True).click();expect(q.locator('#game')).to_be_visible()
       pages.append(q)
      h=pages[0];expect(h.locator('#roomDetails')).not_to_have_attribute('open','');h.locator('#roomDetails summary').click();expect(h.locator('#people')).to_contain_text('4/8');h.locator('#roomDetails summary').click();h.locator('#mode').select_option('traitor');h.locator('#manualOpen').click();h.locator('#customTopic').fill('動物の強さ');h.locator('#topicLow').fill('弱い');h.locator('#topicHigh').fill('強い');h.locator('#manualStart').click();expect(h.locator('#topic')).to_contain_text('動物の強さ')
-     for q in pages:
-      expect(q.locator('#clue')).to_be_visible();q.locator('#clue').fill('例');q.get_by_role('button',name='回答',exact=True).click()
+     for i in range(4):
+      q=next((q for q in pages if q.locator('#clue').is_visible()),None)
+      for _ in range(100):
+       if q is not None:break
+       time.sleep(.1);q=next((q for q in pages if q.locator('#clue').is_visible()),None)
+      self.assertIsNotNone(q);q.locator('#clue').fill('例')
+      if i: q.locator('.insert-slot').last.click()
+      q.get_by_role('button',name='回答と配置を確定',exact=True).click();expect(q.locator('#clue')).to_be_hidden()
      expect(h.locator('#highEnd')).to_contain_text('100');expect(h.locator('#lowEnd')).to_contain_text('1');self.assertTrue(h.locator('#highEnd').evaluate('(e)=>e.getBoundingClientRect().top') < h.locator('#lowEnd').evaluate('(e)=>e.getBoundingClientRect().top'));expect(h.locator('#lowEnd')).to_be_visible();expect(h.locator('#highEnd')).to_be_visible();h.locator('#lockPanel summary').click();expect(h.locator('#lock')).to_be_visible();h.locator('#lock').click();expect(h.locator('#order button')).to_have_count(0);h.locator('#lock').click();expect(h.locator('#order button')).to_have_count(8)
      h.locator('#lockPlayers label').nth(1).locator('input').click();expect(pages[1].locator('#order button')).to_have_count(0);expect(h.locator('#order button')).to_have_count(8);h.locator('#lockPlayers label').nth(1).locator('input').click();expect(pages[1].locator('#order button')).to_have_count(8);h.locator('#lockPanel summary').click()
      first=h.locator('#order .item').first; original=first.get_attribute('data-player');first.get_by_role('button',name='下へ').click();expect(h.locator('#order .item').nth(1)).to_have_attribute('data-player',original)
@@ -42,7 +48,7 @@ class Browser(unittest.TestCase):
       expect(q.locator('#phase')).to_have_text('結果発表');self.assertTrue(q.evaluate('document.documentElement.scrollWidth <= innerWidth'))
      expect(h.locator('#play')).to_have_class('reveal-pop');h.emulate_media(reduced_motion='reduce');self.assertEqual(h.locator('#play').evaluate('(e)=>getComputedStyle(e).animationName'),'none')
      h.locator('#clue').evaluate("e=>e.value='前回の回答'");h.locator('#manualOpen').click();h.locator('#customTopic').fill('前回の下書き');h.locator('#topicLow').fill('低い');h.locator('#topicHigh').fill('高い');h.locator('#manualCancel').click()
-     h.locator('.chat-panel summary').click();h.locator('#msg').fill('残すチャット');h.locator('.chat-panel form button').click();expect(h.locator('#messages')).to_contain_text('残すチャット');h.locator('#msg').fill('未送信チャット');h.locator('#autoStart').click();expect(h.locator('#clue')).to_be_visible();expect(h.locator('#clue')).to_have_value('');expect(h.locator('#customTopic')).to_have_value('');expect(h.locator('#topicLow')).to_have_value('');expect(h.locator('#topicHigh')).to_have_value('');expect(h.locator('#messages')).to_contain_text('残すチャット');expect(h.locator('#msg')).to_have_value('未送信チャット')
+     h.locator('.chat-panel summary').click();h.locator('#msg').fill('残すチャット');h.locator('.chat-panel form button').click();expect(h.locator('#messages')).to_contain_text('残すチャット');h.locator('#msg').fill('未送信チャット');h.locator('#autoStart').click();expect(h.locator('#phase')).to_have_text('回答しよう');expect(h.locator('#clue')).to_have_value('');expect(h.locator('#customTopic')).to_have_value('');expect(h.locator('#topicLow')).to_have_value('');expect(h.locator('#topicHigh')).to_have_value('');expect(h.locator('#messages')).to_contain_text('残すチャット');expect(h.locator('#msg')).to_have_value('未送信チャット')
      h.once('dialog',lambda d:d.dismiss());h.locator('#home').click();expect(h.locator('#game')).to_be_visible();h.once('dialog',lambda d:d.accept());h.locator('#home').click();expect(h.locator('#entry')).to_be_visible();expect(h.locator('#game')).to_be_hidden()
      self.assertEqual(errors,[]);b.close()
    finally:proc.terminate();proc.wait()

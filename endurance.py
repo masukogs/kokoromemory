@@ -29,7 +29,8 @@ def main():
     while time.monotonic()-start<a.seconds:
      if polls%(10*a.players)==0:
       call('start',h,mode=a.mode,category='全部',traitor_count=a.traitors if a.mode=='traitor' else 0)
-      states=list(pool.map(lambda q:call('clue',q,text='例'),ps));ids=[x['state']['me'] for x in states]
+      states=list(pool.map(lambda q:call('state',q),ps));ids=[x['state']['me'] for x in states];st=states[0]['state']
+      for i,k in enumerate(st['answer_order']):call('clue',ps[ids.index(k)],text='例',position=i,round=st['round'])
       call('reveal',h,version=0)
       if a.mode=='traitor':list(pool.map(lambda i:call('vote',ps[i],ids=[x for x in ids if x!=ids[i]][:a.traitors]),range(a.players)))
       rounds+=1

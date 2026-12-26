@@ -9,6 +9,24 @@ class Game(AioHTTPTestCase):
   rooms.clear(); a=web.Application();a.router.add_get("/",index);a.router.add_post("/api",api);return a
  async def call(self,a,session=None,status=200,**kw):
   r=await self.client.post('/api',json=dict(action=a,**(session or {}),**kw));self.assertEqual(r.status,status,await r.text());return await r.json() if status==200 else None
+ async def answer_all(self,h):
+  r=rooms[h['code']]
+  for t in r['answer_order']:
+   x=await self.call('clue',dict(code=h['code'],token=t),text='例',position=len(r['order']),round=r['round'])
+  return x
+ async def test_sequential(self):
+  x=await self.call('create',name='host');h=dict(code=x['state']['code'],token=x['token'])
+  for i in range(3):await self.call('join',code=h['code'],name=str(i))
+  await self.call('start',h,mode='coop',category='全部');r=rooms[h['code']];a,b,c,d=r['answer_order'];rnd=r['round']
+  def session(t):return dict(code=h['code'],token=t)
+  await self.call('clue',session(b),text='例',position=0,round=rnd,status=400)
+  for pos in (-1,1,True,None):await self.call('clue',session(a),text='例',position=pos,round=rnd,status=400)
+  await self.call('clue',session(a),text='例',position=0,round=rnd-1,status=400)
+  for t,pos in [(a,0),(b,0),(c,1),(d,3)]:
+   x=await self.call('clue',session(t),text='例',position=pos,round=rnd)
+   await self.call('clue',session(t),text='例',position=0,round=rnd,status=400)
+  self.assertEqual(r['order'],[b,c,a,d]);self.assertEqual(x['state']['phase'],'order')
+  self.assertIsNone(x['state']['current_answerer']);self.assertTrue(x['state']['can_reorder'])
  async def test_flow(self):
   x=await self.call('create',name='A');h=dict(code=x['state']['code'],token=x['token']);code=h['code'];ps=[h]
   await self.call('join',code=code,name='A',status=400)
@@ -17,7 +35,7 @@ class Game(AioHTTPTestCase):
   await self.call('join',code=code,name='extra',status=400)
   await self.call('start',h,mode='traitor',category='全部')
   states=[(await self.call('state',p))['state'] for p in ps];self.assertEqual(len(set(s['number'] for s in states)),8);self.assertEqual(sum(s['traitor'] for s in states),1);self.assertTrue(all(v['number'] is None for s in states for v in s['players']))
-  for p in ps:await self.call('clue',p,text='例')
+  await self.answer_all(h)
   await self.call('reveal',ps[1],version=0,status=400)
   await self.call('lock',ps[1],locked=True,status=400)
   await self.call('lock',h,locked=True)
@@ -71,7 +89,7 @@ class Game(AioHTTPTestCase):
     x=await self.call('join',code=h['code'],name=str(i));ps.append(dict(code=h['code'],token=x['token']))
    await self.call('start',h,mode='traitor',category='全部',traitor_count=count)
    ids=[(await self.call('state',p))['state']['me'] for p in ps]
-   for p in ps:await self.call('clue',p,text='例')
+   await self.answer_all(h)
    await self.call('reveal',h,version=0)
    await self.call('vote',h,ids=ids[1:count],status=400)
    await self.call('vote',h,ids=ids[1:count+2],status=400)
@@ -89,7 +107,7 @@ class Game(AioHTTPTestCase):
   x=await self.call('create',name='host');h=dict(code=x['state']['code'],token=x['token'])
   x=await self.call('join',code=h['code'],name='guest');g=dict(code=h['code'],token=x['token'])
   await self.call('start',h,mode='coop',category='全部')
-  await self.call('clue',h,text='例');x=await self.call('clue',g,text='例')
+  x=await self.answer_all(h)
   id=x['state']['order'][0]
   async def move(p):
    r=await self.client.post('/api',json=dict(action='move',**p,id=id,delta=1,version=0));return r.status
@@ -101,7 +119,7 @@ class Game(AioHTTPTestCase):
   x=await self.call('create',name='host');h=dict(code=x['state']['code'],token=x['token'])
   x=await self.call('join',code=h['code'],name='guest');g=dict(code=h['code'],token=x['token'])
   await self.call('start',h,mode='coop',category='全部')
-  await self.call('clue',h,text='例');x=await self.call('clue',g,text='例')
+  x=await self.answer_all(h)
   ids=x['state']['order'][::-1]
   await self.call('reorder',g,ids=[ids[0]]*2,version=0,status=400)
   await self.call('lock',h,locked=True)
@@ -123,7 +141,7 @@ class Game(AioHTTPTestCase):
   x=await self.call('create',name='host');h=dict(code=x['state']['code'],token=x['token']);hid=x['state']['me']
   x=await self.call('join',code=h['code'],name='guest');g=dict(code=h['code'],token=x['token']);gid=x['state']['me']
   await self.call('start',h,mode='coop',category='全部')
-  await self.call('clue',h,text='例');x=await self.call('clue',g,text='例');ids=x['state']['order']
+  x=await self.answer_all(h);ids=x['state']['order']
   await self.call('lock',g,id=hid,locked=True,status=400)
   await self.call('lock',h,id='missing',locked=True,status=400)
   await self.call('lock',h,id=gid,locked=True)
@@ -164,6 +182,6 @@ class Game(AioHTTPTestCase):
   await self.call('reaction',h,stamp='👏');await self.call('reaction',h,stamp='🔥',status=400)
   x=await self.call('state',b);self.assertEqual(x['state']['reactions'][0]['stamp'],'👏');self.assertEqual(x['state']['reactions'][0]['name'],'A')
   await self.call('reaction',b,stamp='🐱');x=await self.call('state',h);self.assertEqual(x['state']['reaction_seq'],2)
-  await self.call('clue',h,text='例');await self.call('clue',b,text='例');await self.call('reveal',h,version=0)
+  await self.answer_all(h);await self.call('reveal',h,version=0)
   x=await self.call('start',h,mode='coop',category='全部');self.assertTrue(all('stamp' not in p for p in x['state']['players']));self.assertEqual(x['state']['chat'][-1]['stamp'],'😇')
 if __name__=='__main__':unittest.main()
